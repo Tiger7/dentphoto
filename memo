@@ -1,0 +1,46 @@
+// ==UserScript==
+// @name         Dentphoto 읽지 않은 쪽지 알림 숨기기
+// @namespace    https://github.com/Tiger7/dentphoto/
+// @version      1.0
+// @description  덴트포토 #new_memo 쪽지 알림 팝업 요소를 숨기고 제거합니다.
+// @match        *://*.dentphoto.com/*
+// @match        *://dentphoto.com/*
+// @grant        GM_addStyle
+// @run-at       document-start
+// ==/UserScript==
+
+(function () {
+  'use strict';
+
+  // 페이지 렌더링 초기에 깜빡임 없이 즉시 숨김 처리
+  if (typeof GM_addStyle === 'function') {
+    GM_addStyle('#new_memo { display: none !important; visibility: hidden !important; }');
+  } else {
+    const style = document.createElement('style');
+    style.textContent = '#new_memo { display: none !important; visibility: hidden !important; }';
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function removeNewMemo() {
+    const el = document.getElementById('new_memo');
+    if (el) {
+      el.remove();
+    }
+  }
+
+  // 초기 로드 및 DOM 변경 시 요소 제거
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', removeNewMemo);
+  } else {
+    removeNewMemo();
+  }
+
+  const observer = new MutationObserver(() => {
+    removeNewMemo();
+  });
+
+  observer.observe(document.documentElement || document.body, {
+    childList: true,
+    subtree: true,
+  });
+})();
